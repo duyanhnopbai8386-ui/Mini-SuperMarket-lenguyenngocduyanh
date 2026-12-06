@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/roles
     [ApiController]
+    [Authorize(Roles = "Admin")] // Chỉ Admin được quyền quản lý Vai trò hệ thống
     public class RolesController : ControllerBase
     {
         // Dữ liệu mẫu lưu tạm trên RAM (In-Memory)
