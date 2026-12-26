@@ -53,7 +53,7 @@ UNION ALL SELECT 'OrderDetails', COUNT(*) FROM dbo.OrderDetails;
 | Vai trò (`Role`) | Tài khoản trong `dbo.Users` | Quyền hạn |
 | :---: | :--- | :--- |
 | `Admin` | `admin`, `manager01` | Toàn quyền (Categories, Products, Customers, Roles, `admin-dashboard`, `staff-pos`, `warehouse-inventory`, `low-stock`). |
-| `Cashier` | `cashier01` .. `cashier09` *(và alias `cashier`)* | Quầy POS (`staff-pos`), Xem/Thêm/Sửa Categories & Customers; **bị chặn Xóa (403)**, chặn `admin-dashboard` / `low-stock` / `roles`. |
+| `Cashier` | `cashier01` .. `cashier09` *(và alias `cashier`)* | Quầy POS (`staff-pos`), Xem/Tạo đơn hàng, Xem/Thêm/Sửa Customers; **bị chặn Thêm/Sửa/Xóa Categories & Products (403)**, **bị chặn Xóa Customers (403)**, chặn `admin-dashboard` / `low-stock` / `reports` / `users` / `roles`. |
 | `Warehouse` | `kho01`, `kho02`, `kho03` | Xem Categories & Products, truy cập `warehouse-inventory` & `low-stock` (kiểm soát tồn kho); **bị chặn Thêm/Sửa/Xóa Categories, Customers, Roles, POS (403)**. |
 | *(Bị khóa)* | `staff_lock` (`lock@123`, `IsActive = 0`) | Bị từ chối đăng nhập (`401 Unauthorized`). |
 

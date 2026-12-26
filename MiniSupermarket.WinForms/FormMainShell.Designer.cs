@@ -22,6 +22,7 @@ namespace MiniSupermarket.WinForms
             panelUserFooter = new Panel();
             btnLogout = new Button();
             btnPOS = new Button();
+            btnOrders = new Button();
             btnCategory = new Button();
             btnProduct = new Button();
             btnCustomer = new Button();
@@ -57,6 +58,9 @@ namespace MiniSupermarket.WinForms
             ConfigureSidebarButton(btnPOS, "btnPOS", "   🛒 Bán hàng (POS)");
             btnPOS.Click += btnPOS_Click;
 
+            ConfigureSidebarButton(btnOrders, "btnOrders", "   🧾 Quản lý Đơn hàng");
+            btnOrders.Click += btnOrders_Click;
+
             ConfigureSidebarButton(btnCategory, "btnCategory", "   📁 Quản lý Danh mục");
             btnCategory.Click += btnCategory_Click;
 
@@ -75,6 +79,7 @@ namespace MiniSupermarket.WinForms
             // panelMenu (tự xếp gọn không bị khoảng trống khi ẩn nút theo phân quyền)
             panelMenu.BackColor = Color.FromArgb(24, 30, 48);
             panelMenu.Controls.Add(btnPOS);
+            panelMenu.Controls.Add(btnOrders);
             panelMenu.Controls.Add(btnCategory);
             panelMenu.Controls.Add(btnProduct);
             panelMenu.Controls.Add(btnCustomer);
@@ -194,6 +199,7 @@ namespace MiniSupermarket.WinForms
         private FlowLayoutPanel panelMenu = null!;
         private Panel panelUserFooter = null!;
         private Button btnPOS = null!;
+        private Button btnOrders = null!;
         private Button btnCategory = null!;
         private Button btnProduct = null!;
         private Button btnCustomer = null!;

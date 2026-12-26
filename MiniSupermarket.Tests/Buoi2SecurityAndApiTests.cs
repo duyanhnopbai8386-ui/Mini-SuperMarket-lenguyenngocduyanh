@@ -152,12 +152,22 @@ namespace MiniSupermarket.Tests
         }
 
         [Fact]
-        public async Task TC10_Categories_Crud_And_AdminOnlyDelete()
+        public async Task TC10_Categories_Crud_AdminOnlyWrite_CashierReadOnly()
         {
             var cashier = await CreateAuthenticatedClientAsync("cashier", "123456");
             var admin = await CreateAuthenticatedClientAsync("admin", "123456");
 
-            var createResp = await cashier.PostAsJsonAsync("/api/categories", new
+            // Cashier chỉ được GET (xem & tìm kiếm), bị chặn 403 khi Thêm / Sửa / Xóa Nhóm hàng (Slide 68)
+            Assert.Equal(HttpStatusCode.OK, (await cashier.GetAsync("/api/categories")).StatusCode);
+            var cashierCreate = await cashier.PostAsJsonAsync("/api/categories", new
+            {
+                CategoryName = "Cashier Blocked Cat",
+                Description = "Không được phép"
+            });
+            Assert.Equal(HttpStatusCode.Forbidden, cashierCreate.StatusCode);
+
+            // Admin thực hiện đủ Thêm -> Tìm -> Sửa -> Xóa
+            var createResp = await admin.PostAsJsonAsync("/api/categories", new
             {
                 CategoryName = "Hóa mỹ phẩm Test",
                 Description = "Dầu gội, sữa tắm"
@@ -170,7 +180,14 @@ namespace MiniSupermarket.Tests
             var searchResp = await cashier.GetAsync("/api/categories/search?keyword=m%E1%BB%B9%20ph%E1%BA%A9m");
             Assert.Equal(HttpStatusCode.OK, searchResp.StatusCode);
 
-            var updateResp = await cashier.PutAsJsonAsync($"/api/categories/{createdId}", new
+            var cashierUpdate = await cashier.PutAsJsonAsync($"/api/categories/{createdId}", new
+            {
+                CategoryName = "Cashier Update Blocked",
+                Description = "Không được phép"
+            });
+            Assert.Equal(HttpStatusCode.Forbidden, cashierUpdate.StatusCode);
+
+            var updateResp = await admin.PutAsJsonAsync($"/api/categories/{createdId}", new
             {
                 CategoryName = "Hóa mỹ phẩm Updated",
                 Description = "Cập nhật mô tả"
@@ -663,6 +680,31 @@ namespace MiniSupermarket.Tests
             var anon = _factory.CreateClient();
             var (loginStatus, _, _) = await LoginAsync(anon, "new_staff_b4", "123456");
             Assert.Equal(HttpStatusCode.Unauthorized, loginStatus);
+        }
+
+        [Fact]
+        public async Task TC38_Orders_GetAll_GetByIdWithDetails_Search_AndWarehouseForbidden()
+        {
+            var cashier = await CreateAuthenticatedClientAsync("cashier01", "123456");
+            var warehouse = await CreateAuthenticatedClientAsync("ware01", "123456");
+
+            // Warehouse bị chặn xem đơn hàng (403)
+            Assert.Equal(HttpStatusCode.Forbidden, (await warehouse.GetAsync("/api/orders")).StatusCode);
+
+            // Cashier xem danh sách 15 đơn hàng + chi tiết đơn #1 + tìm kiếm
+            var listResp = await cashier.GetAsync("/api/orders");
+            Assert.Equal(HttpStatusCode.OK, listResp.StatusCode);
+            using var listDoc = JsonDocument.Parse(await listResp.Content.ReadAsStringAsync());
+            Assert.True(listDoc.RootElement.GetArrayLength() >= 15);
+
+            var detailResp = await cashier.GetAsync("/api/orders/1");
+            Assert.Equal(HttpStatusCode.OK, detailResp.StatusCode);
+            var detailBody = await detailResp.Content.ReadAsStringAsync();
+            Assert.Contains("CK20261201-001", detailBody);
+            Assert.Contains("orderDetails", detailBody);
+
+            var searchResp = await cashier.GetAsync("/api/orders/search?keyword=CK20261201");
+            Assert.Equal(HttpStatusCode.OK, searchResp.StatusCode);
         }
     }
 }

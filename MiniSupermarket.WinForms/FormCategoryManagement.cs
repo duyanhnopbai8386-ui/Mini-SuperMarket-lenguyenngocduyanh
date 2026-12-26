@@ -24,9 +24,11 @@ namespace MiniSupermarket.WinForms
                 btnOpenCustomers.Visible = false;
             }
 
-            // Phân quyền giao diện theo Role
+            // Phân quyền giao diện theo Ma trận RBAC Slide 68: Chỉ Admin được Thêm / Sửa / Xóa Nhóm hàng
             if (SessionManager.CurrentRole != "Admin")
             {
+                btnAdd.Enabled = false;
+                btnUpdate.Enabled = false;
                 btnDelete.Enabled = false;
                 btnDelete.Text = "Xóa (Chỉ Admin)";
                 btnOpenRoles.Enabled = false;
@@ -35,9 +37,6 @@ namespace MiniSupermarket.WinForms
 
             if (SessionManager.CurrentRole == "Warehouse")
             {
-                // Thủ kho chỉ được Xem & Tìm kiếm danh mục, không được Thêm/Sửa/Xóa hoặc mở Khách hàng
-                btnAdd.Enabled = false;
-                btnUpdate.Enabled = false;
                 btnOpenCustomers.Enabled = false;
                 btnOpenCustomers.Text = "KH (Admin/Cashier)";
             }

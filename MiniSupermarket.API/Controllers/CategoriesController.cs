@@ -60,9 +60,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm mới nhóm hàng vào SQL Server (POST /api/categories - Admin & Cashier)
+        // 4. CREATE: Thêm mới nhóm hàng vào SQL Server (Chỉ Admin - đúng Ma trận RBAC Slide 68)
         [HttpPost]
-        [Authorize(Roles = "Admin,Cashier")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] Category newCat)
         {
             if (!ModelState.IsValid)
@@ -78,9 +78,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
         }
 
-        // 5. UPDATE: Cập nhật nhóm hàng trong SQL Server (PUT /api/categories/{id} - Admin & Cashier)
+        // 5. UPDATE: Cập nhật nhóm hàng trong SQL Server (Chỉ Admin - đúng Ma trận RBAC Slide 68)
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Cashier")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, [FromBody] Category updateCat)
         {
             var cat = await _context.Categories.FindAsync(id);

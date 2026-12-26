@@ -19,6 +19,108 @@ namespace MiniSupermarket.API.Controllers
             _context = context;
         }
 
+        // 0.1. GET /api/orders - Danh sách toàn bộ hóa đơn bán lẻ (Admin & Cashier)
+        [HttpGet]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> GetAll()
+        {
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Customer)
+                .OrderByDescending(o => o.OrderId)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.OrderCode,
+                    o.CreatedDate,
+                    o.CashierUsername,
+                    o.CustomerId,
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    o.TotalItems,
+                    o.FinalAmount,
+                    o.RewardPoints
+                })
+                .ToListAsync();
+
+            return Ok(orders);
+        }
+
+        // 0.2. GET /api/orders/{id} - Chi tiết 1 hóa đơn kèm các dòng sản phẩm (Admin & Cashier)
+        [HttpGet("{id:int}")]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Customer)
+                .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                .FirstOrDefaultAsync(o => o.OrderId == id);
+
+            if (order == null)
+            {
+                return NotFound(new { message = $"Không tìm thấy đơn hàng ID = {id}!" });
+            }
+
+            return Ok(new
+            {
+                order.OrderId,
+                order.OrderCode,
+                order.CreatedDate,
+                order.CashierUsername,
+                order.CustomerId,
+                CustomerName = order.Customer?.CustomerName ?? "Khách vãng lai",
+                order.TotalItems,
+                order.FinalAmount,
+                order.RewardPoints,
+                OrderDetails = order.OrderDetails.Select(od => new
+                {
+                    od.OrderDetailId,
+                    od.ProductId,
+                    Barcode = od.Product?.Barcode ?? string.Empty,
+                    ProductName = od.Product?.ProductName ?? $"SP #{od.ProductId}",
+                    od.Quantity,
+                    od.UnitPrice,
+                    od.LineTotal
+                }).ToList()
+            });
+        }
+
+        // 0.3. GET /api/orders/search?keyword=... - Tìm kiếm đơn hàng theo Mã đơn, Thu ngân hoặc Khách hàng
+        [HttpGet("search")]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> Search([FromQuery] string keyword)
+        {
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return await GetAll();
+            }
+
+            var kw = keyword.Trim();
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Customer)
+                .Where(o => o.OrderCode.Contains(kw)
+                         || o.CashierUsername.Contains(kw)
+                         || (o.Customer != null && o.Customer.CustomerName.Contains(kw)))
+                .OrderByDescending(o => o.OrderId)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.OrderCode,
+                    o.CreatedDate,
+                    o.CashierUsername,
+                    o.CustomerId,
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    o.TotalItems,
+                    o.FinalAmount,
+                    o.RewardPoints
+                })
+                .ToListAsync();
+
+            return Ok(orders);
+        }
+
         // 1. POST /api/orders/checkout - Thanh toán quầy POS, tự động trừ tồn kho & tích điểm (Admin & Cashier)
         [HttpPost("checkout")]
         [Authorize(Roles = "Admin,Cashier")]
