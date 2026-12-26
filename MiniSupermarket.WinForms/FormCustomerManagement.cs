@@ -11,24 +11,19 @@ namespace MiniSupermarket.WinForms
         }
 
         // Cấu hình HttpClient có gắn kèm Token bảo mật theo chuẩn Bearer Authentication
-        private HttpClient GetAuthenticatedClient()
-        {
-            var client = new HttpClient
-            {
-                BaseAddress = new Uri(ApiClientService.BaseApiUrl)
-            };
-
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            return client;
-        }
+        private HttpClient GetAuthenticatedClient() => ApiClientService.CreateAuthenticatedClient();
 
         private async void FormCustomerManagement_Load(object? sender, EventArgs e)
         {
+            // Bảo vệ phía giao diện: chỉ Admin và Cashier mới được mở Quản lý Khách hàng
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Cashier")
+            {
+                MessageBox.Show("Chỉ tài khoản Admin hoặc Cashier mới được truy cập Quản lý Khách hàng!", "Từ chối truy cập (403)",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                this.Close();
+                return;
+            }
+
             // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa khách hàng
             if (SessionManager.CurrentRole != "Admin")
             {
@@ -36,8 +31,8 @@ namespace MiniSupermarket.WinForms
                 btnDelete.Text = "Xóa (Chỉ Admin)";
             }
 
-            // Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form
-            this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            // Hiển thị thông tin tài khoản & vai trò đang đăng nhập trên tiêu đề Form
+            this.Text = $"Quản lý Khách hàng - Tài khoản: {SessionManager.CurrentUsername} ({SessionManager.CurrentRole})";
 
             if (cboMembershipRank.Items.Count > 0 && cboMembershipRank.SelectedIndex < 0)
             {

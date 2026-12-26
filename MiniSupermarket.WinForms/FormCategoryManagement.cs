@@ -11,26 +11,20 @@ namespace MiniSupermarket.WinForms
         }
 
         // Cấu hình HttpClient có gắn kèm Token bảo mật theo chuẩn Bearer Authentication
-        private HttpClient GetAuthenticatedClient()
-        {
-            var client = new HttpClient
-            {
-                BaseAddress = new Uri(ApiClientService.BaseApiUrl)
-            };
+        private HttpClient GetAuthenticatedClient() => ApiClientService.CreateAuthenticatedClient();
 
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            return client;
-        }
-
-        // Sự kiện Form vừa mở: Phân quyền giao diện & tự động tải danh sách nhóm hàng từ API
+        // Sự kiện Form vừa mở: Phân quyền giao diện 3 vai trò (Admin / Cashier / Warehouse) & tải danh sách
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
-            // Phân quyền giao diện: Chỉ Admin mới được xóa nhóm hàng và quản lý vai trò
+            // Khi được nhúng động vào FormMainShell, ẩn các nút điều hướng/đăng xuất trùng với Sidebar
+            if (!this.TopLevel)
+            {
+                btnLogout.Visible = false;
+                btnOpenRoles.Visible = false;
+                btnOpenCustomers.Visible = false;
+            }
+
+            // Phân quyền giao diện theo Role
             if (SessionManager.CurrentRole != "Admin")
             {
                 btnDelete.Enabled = false;
@@ -39,8 +33,26 @@ namespace MiniSupermarket.WinForms
                 btnOpenRoles.Text = "Vai trò (Admin)";
             }
 
-            this.Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            if (SessionManager.CurrentRole == "Warehouse")
+            {
+                // Thủ kho chỉ được Xem & Tìm kiếm danh mục, không được Thêm/Sửa/Xóa hoặc mở Khách hàng
+                btnAdd.Enabled = false;
+                btnUpdate.Enabled = false;
+                btnOpenCustomers.Enabled = false;
+                btnOpenCustomers.Text = "KH (Admin/Cashier)";
+            }
+
+            this.Text = $"Quản lý Nhóm hàng - Tài khoản: {SessionManager.CurrentUsername} ({SessionManager.CurrentRole})";
             await LoadDataAsync();
+        }
+
+        private void HandleSessionExpired()
+        {
+            MessageBox.Show("Phiên đăng nhập đã hết hạn hoặc chưa hợp lệ. Vui lòng đăng nhập lại!", "Hết phiên",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            SessionManager.Clear();
+            this.DialogResult = DialogResult.Retry;
+            this.Close();
         }
 
         // Gọi GET /api/categories và đổ dữ liệu lên DataGridView
@@ -49,7 +61,14 @@ namespace MiniSupermarket.WinForms
             try
             {
                 using var client = GetAuthenticatedClient();
-                var categories = await client.GetFromJsonAsync<List<CategoryDto>>("categories");
+                var response = await client.GetAsync("categories");
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    HandleSessionExpired();
+                    return;
+                }
+                response.EnsureSuccessStatusCode();
+                var categories = await response.Content.ReadFromJsonAsync<List<CategoryDto>>();
                 dgvCategories.DataSource = categories;
             }
             catch (Exception ex)
@@ -225,6 +244,14 @@ namespace MiniSupermarket.WinForms
         {
             var frm = new FormCustomerManagement();
             frm.Show();
+        }
+
+        // Nút Đăng xuất: Xóa JWT Token & quay lại FormLogin
+        private void btnLogout_Click(object? sender, EventArgs e)
+        {
+            SessionManager.Clear();
+            this.DialogResult = DialogResult.Retry;
+            this.Close();
         }
 
         // Xóa trắng ô nhập liệu

@@ -1,9 +1,17 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MiniSupermarket.API.Data;
+using MiniSupermarket.API.Filters;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Lấy chuỗi kết nối SQL Server từ appsettings.json và đăng ký DbContext qua DI
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseSqlServer(connectionString));
 
 // Cấu hình dịch vụ xác thực JWT Bearer
 var jwtSecret = builder.Configuration["JwtSettings:Secret"]
@@ -19,13 +27,21 @@ builder.Services.AddAuthentication(options =>
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(jwtSecret)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
         ValidateIssuer = false,
-        ValidateAudience = false
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero
     };
 });
 
-builder.Services.AddControllers();
+// Đăng ký Controllers kèm Global Filters (đo thời gian xử lý & bắt lỗi tập trung)
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ExecutionTimeFilter>();
+    options.Filters.Add<GlobalExceptionFilter>();
+});
+
 builder.Services.AddEndpointsApiExplorer();
 
 // Cấu hình Swagger UI có nút Authorize (ổ khóa) để dán Bearer <JWT_Token>
@@ -33,9 +49,9 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "MiniSupermarket API",
+        Title = "Circle K Express - Retail & Auto Inventory API",
         Version = "v1",
-        Description = "Web API Quản lý Siêu thị Mini - Bảo mật JWT & Phân quyền (Admin / Cashier)"
+        Description = "Giải pháp Phần mềm Bán lẻ & Kiểm soát Hàng tồn kho tự động - Cửa hàng Tiện lợi Circle K Express (EF Core SQL Server 6 bảng + JWT RBAC)"
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme

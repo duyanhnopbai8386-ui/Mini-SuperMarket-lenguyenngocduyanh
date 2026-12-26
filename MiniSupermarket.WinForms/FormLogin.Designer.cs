@@ -37,7 +37,7 @@ namespace MiniSupermarket.WinForms
             lblTitle.Location = new Point(20, 20);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(340, 35);
-            lblTitle.Text = "ĐĂNG NHẬP SIÊU THỊ MINI";
+            lblTitle.Text = "ĐĂNG NHẬP CIRCLE K EXPRESS";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
 
             lblUser.AutoSize = true;
@@ -77,10 +77,10 @@ namespace MiniSupermarket.WinForms
             lblHint.AutoSize = false;
             lblHint.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
             lblHint.ForeColor = Color.DimGray;
-            lblHint.Location = new Point(35, 256);
+            lblHint.Location = new Point(20, 254);
             lblHint.Name = "lblHint";
-            lblHint.Size = new Size(310, 36);
-            lblHint.Text = "Tài khoản mẫu: admin / 123456 (Admin)\r\nhoặc cashier / 123456 (Cashier)";
+            lblHint.Size = new Size(344, 48);
+            lblHint.Text = "Tài khoản mẫu (mật khẩu 123456):\r\nadmin01 (Admin) | cashier01 (Cashier) | ware01 (Warehouse)";
             lblHint.TextAlign = ContentAlignment.MiddleCenter;
 
             AcceptButton = btnLogin;
@@ -98,7 +98,7 @@ namespace MiniSupermarket.WinForms
             MaximizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "MiniSupermarket - Đăng nhập JWT";
+            Text = "Circle K Express - Đăng nhập JWT";
             ResumeLayout(false);
             PerformLayout();
         }

@@ -31,6 +31,7 @@ namespace MiniSupermarket.WinForms
             btnSearch = new Button();
             btnOpenRoles = new Button();
             btnOpenCustomers = new Button();
+            btnLogout = new Button();
             dgvCategories = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
@@ -135,6 +136,15 @@ namespace MiniSupermarket.WinForms
             btnDelete.UseVisualStyleBackColor = true;
             btnDelete.Click += btnDelete_Click;
 
+            // btnLogout
+            btnLogout.Location = new Point(690, 60);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(110, 32);
+            btnLogout.TabIndex = 10;
+            btnLogout.Text = "Đăng xuất";
+            btnLogout.UseVisualStyleBackColor = true;
+            btnLogout.Click += btnLogout_Click;
+
             // lblKeyword
             lblKeyword.AutoSize = true;
             lblKeyword.Location = new Point(20, 178);
@@ -191,6 +201,7 @@ namespace MiniSupermarket.WinForms
             Controls.Add(lblId);
             Controls.Add(btnOpenCustomers);
             Controls.Add(btnOpenRoles);
+            Controls.Add(btnLogout);
             Controls.Add(lblTitle);
             Name = "FormCategoryManagement";
             StartPosition = FormStartPosition.CenterScreen;
@@ -217,6 +228,7 @@ namespace MiniSupermarket.WinForms
         private Button btnSearch = null!;
         private Button btnOpenRoles = null!;
         private Button btnOpenCustomers = null!;
+        private Button btnLogout = null!;
         private DataGridView dgvCategories = null!;
     }
 }

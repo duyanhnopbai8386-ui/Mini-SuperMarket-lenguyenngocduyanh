@@ -10,25 +10,19 @@ namespace MiniSupermarket.WinForms
             InitializeComponent();
         }
 
-        private HttpClient GetAuthenticatedClient()
-        {
-            var client = new HttpClient
-            {
-                BaseAddress = new Uri(ApiClientService.BaseApiUrl)
-            };
-
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            return client;
-        }
+        private HttpClient GetAuthenticatedClient() => ApiClientService.CreateAuthenticatedClient();
 
         private async void FormRoleManagement_Load(object? sender, EventArgs e)
         {
-            this.Text = $"Quản lý Vai trò - Quyền hiện tại: {SessionManager.CurrentRole}";
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                MessageBox.Show("Chỉ tài khoản Admin mới được phép truy cập Quản lý Vai trò!", "Từ chối truy cập (403)",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                this.Close();
+                return;
+            }
+
+            this.Text = $"Quản lý Vai trò - Tài khoản: {SessionManager.CurrentUsername} ({SessionManager.CurrentRole})";
             await LoadRolesAsync();
         }
 

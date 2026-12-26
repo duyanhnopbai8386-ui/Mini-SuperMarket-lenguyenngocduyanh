@@ -16,6 +16,8 @@ namespace MiniSupermarket.WinForms
         // Lưu trữ tên tài khoản đang đăng nhập
         public static string CurrentUsername { get; set; } = string.Empty;
 
+        public static bool IsLoggedIn => !string.IsNullOrEmpty(JwtToken);
+
         public static void Clear()
         {
             JwtToken = string.Empty;
@@ -34,6 +36,35 @@ namespace MiniSupermarket.WinForms
         {
             BaseAddress = new Uri(BaseApiUrl)
         };
+
+        // HttpClient dùng chung luôn tự đồng bộ Header Bearer Token theo phiên đăng nhập hiện tại
+        public static HttpClient Client
+        {
+            get
+            {
+                _client.DefaultRequestHeaders.Authorization = SessionManager.IsLoggedIn
+                    ? new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken)
+                    : null;
+                return _client;
+            }
+        }
+
+        // Tạo HttpClient mới đã gắn sẵn Header Authorization: Bearer <JWT>
+        public static HttpClient CreateAuthenticatedClient()
+        {
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri(BaseApiUrl)
+            };
+
+            if (SessionManager.IsLoggedIn)
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            }
+
+            return client;
+        }
 
         // Hàm gọi API đăng nhập lấy Token
         public static async Task<bool> LoginAsync(string username, string password)
